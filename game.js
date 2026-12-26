@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 
 // ---------- 그림 불러오기 ----------
 const IMG = {};
-const NAMES = ["plane1", "plane2", "plane3", "plane4", "sp1", "sp2", "sp3", "sp4", "sp5", "sp6", "sp7", "sp8", "mob1", "mob2", "mob3", "mob4", "mob5", "mob6", "mob7", "mob8", "mob9", "mob10", "mob11", "mob12", "mob13", "mob14", "boss1", "boss2", "boss3", "boss4", "boss5", "boss6", "boss7", "boss8", "item1", "item2", "item3", "item4", "item5"];
+const NAMES = ["plane1", "plane2", "plane3", "plane4", "sp1", "sp2", "sp3", "sp4", "sp5", "sp6", "sp7", "sp8", "mob1", "mob2", "mob3", "mob4", "mob5", "mob6", "mob7", "mob8", "mob9", "mob10", "mob11", "mob12", "mob13", "mob14", "boss1", "boss2", "boss3", "boss4", "boss5", "boss6", "boss7", "boss8", "item1", "item2", "item3", "item4", "item5", "perm1", "perm2", "perm3", "perm4", "perm5"];
 // 보스 모션 프레임 (보스id_번호.png)
 const ANIM = { boss4: { n: 8, idle: [1, 2, 3, 4, 5, 6, 7, 8], fps: 14 }, boss5: { n: 8, idle: [1, 2, 3, 4], fps: 6 }, boss6: { n: 8, idle: [1, 2, 3, 4], fps: 5 }, boss8: { n: 4, idle: [1, 2, 3, 4], fps: 7 } };
 Object.entries(ANIM).forEach(([id, a]) => { for (let i = 1; i <= a.n; i++) NAMES.push(`${id}_${i}`); });
@@ -192,12 +192,12 @@ function drawDex() {
       <div>
         <div class="dex-name">${e.name}</div>
         <div class="dex-en">${e.en}</div>
-        <div class="dex-tags">${e.tags.map((t) => `<span>${t}</span>`).join("")}${dexTab === "item" ? `<span>보유 ${inv[e.img === "item1" ? "heart" : e.img === "item2" ? "clover" : e.img === "item3" ? "diamond" : e.img === "item4" ? "bomb" : "bat"]}개</span>` : ""}${dexTab === "special" ? `<span class="${owned.includes(e.img) ? "" : "danger"}">${owned.includes(e.img) ? "✓ 보유 중" : "🔒 미보유"}</span>` : ""}${e.danger ? `<span class="danger">위험도 ${stars(e.danger)}</span>` : ""}</div>
+        <div class="dex-tags">${e.tags.map((t) => `<span>${t}</span>`).join("")}${dexTab === "perm" ? `<span class="${permOwned(e.id) ? "" : "danger"}">${permOwned(e.id) ? (settings.equip === e.id ? "✓ 장착 중" : "✓ 보유 중") : "🔒 미보유"}</span>` : ""}${dexTab === "item" ? `<span>보유 ${inv[e.img === "item1" ? "heart" : e.img === "item2" ? "clover" : e.img === "item3" ? "diamond" : e.img === "item4" ? "bomb" : "bat"]}개</span>` : ""}${dexTab === "special" ? `<span class="${owned.includes(e.img) ? "" : "danger"}">${owned.includes(e.img) ? "✓ 보유 중" : "🔒 미보유"}</span>` : ""}${e.danger ? `<span class="danger">위험도 ${stars(e.danger)}</span>` : ""}</div>
         <div class="dex-stats">${stat}</div>
       </div>
     </div>
     ${isShip ? `<div class="dex-sec"><h4>▶ 역할</h4><p>${e.role}</p></div>` : ""}
-    <div class="dex-sec"><h4>▶ ${isShip ? "특징" : dexTab === "item" ? "효과와 사용법" : "특징과 공격"}</h4><ul>${e.feature.map((f) => `<li>${f}</li>`).join("")}</ul></div>
+    <div class="dex-sec"><h4>▶ ${isShip ? "특징" : dexTab === "item" || dexTab === "perm" ? "효과와 사용법" : "특징과 공격"}</h4><ul>${e.feature.map((f) => `<li>${f}</li>`).join("")}</ul></div>
     ${e.planet || e.origin ? `<div class="dex-sec"><h4>▶ ${e.origin ? e.origin.label : "출신 행성"}</h4>
       <div class="planet" style="--orb:${(e.planet || e.origin).orb};--glow:${(e.planet || e.origin).glow}">
         <span class="orb"></span>
@@ -211,7 +211,7 @@ $("dexOpen").addEventListener("click", () => { SFX.menu(); openDex(); });
 // ---------- 기체 선택 ----------
 function showPoints() { document.querySelectorAll(".pts").forEach((e) => (e.textContent = fmt(points))); }
 function drawShips() {
-  showPoints();
+  showPoints(); drawEquip();
   $("ships").innerHTML = SHIPS.map((s, i) => `
     <button class="ship ${i === settings.ship ? "on" : ""} ${isOwned(s) ? "" : "locked"}" data-i="${i}">
       ${s.price ? (isOwned(s) ? `<span class="star">⭐</span>` : `<span class="lock">🔒 ${fmt(s.price)}P</span>`) : ""}
@@ -244,7 +244,7 @@ function drawShop(focusId) {
       <button data-buy="${s.id}" ${own || lack > 0 ? "disabled" : ""}>${own ? "✓ 보유 중" : lack > 0 ? `${fmt(lack)}P 부족` : "구매하기"}</button>
     </div>`;
   }).join("");
-  drawItemShop();
+  drawItemShop(); drawPermShop(focusId);
   if (focusId) setTimeout(() => document.querySelector(".card.focus")?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
 }
 $("shopGrid").addEventListener("click", (e) => {
@@ -386,7 +386,7 @@ addEventListener("keydown", (e) => {
   } else if (!$("shop").hidden) {
     if (e.code === "Escape") $("shopBack").click();
   } else if (!$("dex").hidden) {
-    const tabs = ["ship", "special", "mob", "boss", "final", "item", "planet", "company", "music"], n = dexTab === "music" ? TRACKS.length : dexTab === "planet" ? PLANETS.length : DEX[dexTab].length;
+    const tabs = ["ship", "special", "mob", "boss", "final", "item", "perm", "planet", "company", "music"], n = dexTab === "music" ? TRACKS.length : dexTab === "planet" ? PLANETS.length : DEX[dexTab].length;
     if (dexTab === "music" && (e.code === "Enter" || e.code === "Space")) { e.preventDefault(); jbToggle(dexIdx); return; }
     if (e.code === "ArrowDown") { dexIdx = (dexIdx + 1) % n; drawDex(); SFX.menu(); }
     if (e.code === "ArrowUp") { dexIdx = (dexIdx + n - 1) % n; drawDex(); SFX.menu(); }
@@ -489,7 +489,8 @@ function startGame(startStage = stageIdx) {
   $("pauseBox").hidden = true; $("endBox").hidden = true;
   show("game"); resize(); last = performance.now();
   playMusic("stage" + (startStage + 1));
-  Object.assign(G, { stealthT: 0, diaT: 0, barT: 0, drain: 0, bonusPts: 0, itemCD: 0 });
+  Object.assign(G, { stealthT: 0, diaT: 0, barT: 0, drain: 0, bonusPts: 0, itemCD: 0, perm: permOwned(settings.equip) ? settings.equip : "", shockT: 0 });
+  if (G.perm === "joker") G.p.power = 4;
   drawItemBar(); placeItemBar(); $("itemBar").hidden = !settings.itemBarOn;
   stats.plays++; saveCheckpoint(); flushStats();
 }
@@ -518,7 +519,7 @@ document.addEventListener("visibilitychange", () => {
 //  만들기: 총알, 적, 아이템, 효과
 // =====================================================
 function playerFire() {
-  const p = G.p, s = G.ship, lv = p.power, dmg = s.dmg;
+  const p = G.p, s = G.ship, lv = p.power, dmg = s.dmg, startN = G.shots.length;
   // 특수 탄 만들기: kind(모양), ang(각도), spd(속도), pierce(관통) 등
   const special = (o) => G.shots.push({
     x: p.x + (o.dx || 0), y: p.y - 26, vx: Math.sin(o.ang) * o.spd, vy: -Math.cos(o.ang) * o.spd,
@@ -575,6 +576,12 @@ function playerFire() {
     if (lv >= 3) { add(-26, -0.15, 620, 7, 16, 0.7); add(26, 0.15, 620, 7, 16, 0.7); }
     if (lv >= 4) { add(0, 0, 700, 14, 28, 1.6); }
   }
+  // 영구 아이템
+  if (G.perm === "combat" && s.shot !== "missile") {        // 파워 컴벳: 3번 쏠 때마다 유도 미사일 2발
+    p.cv = (p.cv || 0) + 1;
+    if (p.cv % 3 === 0) for (const d of [-1, 1]) special({ kind: "missile", ang: d * 0.9, spd: 330, w: 6, h: 12, dx: d * 22, life: 2.6, k: 1.2 });
+  }
+  if (G.perm === "mirror") for (let i = startN; i < G.shots.length; i++) { const b = G.shots[i]; if (!b.bounces) { b.bounces = 1; b.mirror = true; } }   // 레이저 미러: 벽에 한 번 튕김
   SFX.shot();
 }
 
@@ -638,7 +645,7 @@ function drop(x, y, force) {
 // =====================================================
 function update(dt) {
   G.t += dt; G.phaseT += dt; stats.time += dt;
-  updateItems(dt);
+  updateItems(dt); updatePerm(dt);
   const p = G.p, s = G.ship;
 
   // 별 배경
@@ -691,7 +698,7 @@ function update(dt) {
       if (Math.random() < 0.5) G.fx.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.25, max: 0.25, sz: 3, col: "#ff8ad8" });
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
-    if (b.kind === "bounce" && b.bounces > 0) {
+    if ((b.kind === "bounce" || b.mirror) && b.bounces > 0) {
       if (b.x < 6 || b.x > W - 6) { b.vx *= -1; b.x = clamp(b.x, 6, W - 6); b.bounces--; }
       else if (b.y < 6) { b.vy *= -1; b.y = 6; b.bounces--; }
     }
@@ -1038,7 +1045,7 @@ function hurt() {
   G.lives--; SFX.hurt(); explode(p.x, p.y, 30, ["#ff4d6d", "#fff", "#7ff3ff"]);
   if (settings.shake) G.shake = 12; G.flash = 0.6;
   G.eb = [];                                // 맞으면 화면의 적 총알을 지워 줌
-  p.power = Math.max(1, p.power - 1);
+  p.power = G.perm === "joker" ? 4 : Math.max(1, p.power - 1);   // 조커 배터리는 파워가 안 줄어요
   if (G.lives <= 0 && G.ship.revive && !G.revived) {   // 파워 피닉스: 한 번 부활
     G.revived = true; G.lives = 1; p.power = 4;
     explode(p.x, p.y, 60, ["#ffd23c", "#ff7a2f", "#fff"], 1.5); setBanner("PHOENIX", "불사조처럼 부활!", 1.8); SFX.power();
@@ -1249,6 +1256,7 @@ function drawHUD() {
   // 목숨
   const icon = IMG[G.ship.id], s = size(G.ship.id), iw = 20, ih = iw * s.h / s.w;
   for (let i = 0; i < G.lives; i++) ctx.drawImage(icon, 12 + i * 24, H - 14 - ih, iw, ih);
+  drawPermHud();
   // 파워
   ctx.textAlign = "right"; ctx.font = "10px 'Press Start 2P', monospace";
   ctx.fillStyle = "#ffd23c"; ctx.fillText("POWER", W - 12, H - 34);
@@ -1674,7 +1682,7 @@ const PLANETS = (() => {
     P.natives.push({ img: e.img, name: e.name, kind: kinds[t] });
     for (const s of where(e.img)) if (!P.stages.includes(s)) P.stages.push(s);
   }
-  for (const it of DEX.item) {                                   // 아이템의 고향인 행성
+  for (const it of [...DEX.item, ...DEX.perm]) {                 // 아이템의 고향인 행성
     const n = it.origin.name.split(" ").pop();
     if (map.has(n)) map.get(n).items = [...(map.get(n).items || []), it];
   }
@@ -1701,7 +1709,7 @@ function drawPlanets() {
     </div>
     <div class="dex-sec"><h4>▶ 행성 이야기</h4><p>${p.text}</p></div>
     ${p.natives.length ? `<div class="dex-sec"><h4>▶ 이곳 출신</h4><div class="natives">${p.natives.map((n) => `<span class="native"><img src="${n.img}.png" alt=""><span>${n.name}<small>${n.kind}</small></span></span>`).join("")}</div></div>` : ""}
-    ${p.items ? `<div class="dex-sec"><h4>▶ 이곳에서 온 아이템</h4><div class="natives">${p.items.map((n) => `<span class="native"><img src="${n.img}.png" alt=""><span>${n.name}<small>일회성 아이템</small></span></span>`).join("")}</div></div>` : ""}
+    ${p.items ? `<div class="dex-sec"><h4>▶ 이곳에서 온 아이템</h4><div class="natives">${p.items.map((n) => `<span class="native"><img src="${n.img}.png" alt=""><span>${n.name}<small>${n.img.startsWith("perm") ? "영구 아이템" : "일회성 아이템"}</small></span></span>`).join("")}</div></div>` : ""}
     ${p.home ? `<div class="dex-sec"><h4>▶ 이곳 출신</h4><div class="natives"><span class="native"><img src="plane4.png" alt=""><span>EXEL 편대<small>엑셀윙즈의 조종사들</small></span></span></div></div>` : ""}`;
 }
 
@@ -1725,4 +1733,87 @@ function drawCompany() {
       </div>
     </div>
     ${e.sections.map(([h, p]) => `<div class="co-sec"><h4>${h}</h4><p>${p}</p></div>`).join("")}`;
+}
+
+
+// =====================================================
+//  영구 아이템 (한 번 사면 계속 · 게임 전에 하나만 장착)
+// =====================================================
+var PERMS = [
+  { id: "joker",  img: "perm1", name: "조커 배터리",     price: 6000, desc: "파워가 언제나 최대(4단계)로 유지돼요. 맞아도 안 줄어요" },
+  { id: "shock",  img: "perm2", name: "쇼킹 그레네이드", price: 4500, desc: "가까이 온 적에게 자동으로 번개가 튀어요 (스톰레인 썬더볼트의 감전 능력)" },
+  { id: "magnet", img: "perm3", name: "마그넷 링",       price: 2500, desc: "떨어진 P와 ♥가 내 비행기 쪽으로 끌려와요" },
+  { id: "combat", img: "perm4", name: "파워 컴벳",       price: 5000, desc: "유도 미사일이 함께 발사돼요 (갤럭시 블로우의 능력)" },
+  { id: "mirror", img: "perm5", name: "레이저 미러",     price: 5500, desc: "내 총알이 벽에 한 번 튕겨요 (하이퍼 피치의 반사탄 능력)" },
+];
+var perms = store.get("perms", []); if (!Array.isArray(perms)) perms = [];
+const permOwned = (id) => !!id && perms.includes(id);
+if (settings.equip === undefined) settings.equip = "";
+
+// ---------- 상점 ----------
+function drawPermShop(focusId) {
+  $("permGrid").innerHTML = PERMS.map((it) => {
+    const own = permOwned(it.id), lack = it.price - points;
+    return `<div class="card perm-card ${own ? "owned" : ""} ${it.id === focusId ? "focus" : ""}"><img src="${it.img}.png" alt=""><b>${it.name}</b><small>${it.desc}</small>
+      <span class="price">${own ? (settings.equip === it.id ? "장착 중" : "보유 중") : fmt(it.price) + " P"}</span>
+      <button data-perm="${it.id}" ${own || lack > 0 ? "disabled" : ""}>${own ? "✓ 보유 중" : lack > 0 ? `${fmt(lack)}P 부족` : "구매하기"}</button></div>`;
+  }).join("");
+}
+$("permGrid").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-perm]"); if (!b || b.disabled) return;
+  const it = PERMS.find((x) => x.id === b.dataset.perm);
+  if (permOwned(it.id) || points < it.price) return;
+  if (!confirm(`${it.name}을(를) ${fmt(it.price)}P에 살까요?\n한 번 사면 계속 쓸 수 있어요.`)) return;
+  points -= it.price; perms.push(it.id); store.set("points", points); store.set("perms", perms);
+  const auto = !settings.equip; if (auto) { settings.equip = it.id; saveSettings(); }
+  SFX.power(); showPoints(); drawShop();
+  $("shopMsg").textContent = `💍 ${it.name}을(를) 샀어요! ${auto ? "바로 장착했어요." : "기체 선택 화면에서 장착을 바꿀 수 있어요."}`;
+});
+
+// ---------- 기체 선택 화면에서 장착 ----------
+function drawEquip() {
+  const cur = PERMS.find((x) => x.id === settings.equip && permOwned(x.id));
+  $("equipRow").innerHTML = `<button class="eq-slot ${!cur ? "on" : ""}" data-eq=""><span class="eq-none">✕</span><small>장착 안 함</small></button>` +
+    PERMS.map((it) => `<button class="eq-slot ${cur && cur.id === it.id ? "on" : ""} ${permOwned(it.id) ? "" : "locked"}" data-eq="${it.id}" title="${it.name}">
+      <img src="${it.img}.png" alt=""><small>${permOwned(it.id) ? it.name : "🔒 " + fmt(it.price) + "P"}</small></button>`).join("");
+  $("equipInfo").innerHTML = cur ? `<b>${cur.name}</b> 장착 중 · ${cur.desc}` : "장착한 영구 아이템이 없어요. 상점에서 사면 여기서 하나 고를 수 있어요.";
+}
+$("equipRow").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-eq]"); if (!b) return;
+  const id = b.dataset.eq;
+  if (id && !permOwned(id)) { SFX.menu(); openShop(id); return; }      // 안 산 것은 상점으로
+  settings.equip = id; saveSettings(); SFX.menu(); drawEquip();
+});
+
+// ---------- 게임 중 효과 ----------
+function updatePerm(dt) {
+  const p = G.p; if (!G.perm || p.dead) return;
+  if (G.perm === "joker") p.power = 4;
+  if (G.perm === "magnet") for (const it of G.items) {             // 마그넷 링: P와 ♥를 끌어당김
+    const dx = p.x - it.x, dy = p.y - it.y, d = Math.hypot(dx, dy);
+    if (d < 280 && d > 1) { const sp = 380 + (280 - d) * 2; it.x += dx / d * sp * dt; it.y += dy / d * sp * dt; }
+  }
+  if (G.perm === "shock" && G.phase !== "clear") {                   // 쇼킹 그레네이드: 가까운 적 감전
+    G.shockT -= dt;
+    if (G.shockT <= 0) {
+      const t = nearestTarget(p.x, p.y);
+      if (t && !t.entering && (t.x - p.x) ** 2 + (t.y - p.y) ** 2 < (t.isBoss ? 230 : 180) ** 2) {
+        const dmg = G.ship.dmg * (1.6 + p.power * 0.4);
+        G.fx.push({ line: true, x: p.x, y: p.y - 10, x2: t.x, y2: t.y, life: 0.18, max: 0.18, col: "#ffe94d" });
+        damage(t, dmg, true); t.hitT = 0.08;
+        const n = nearestTarget(t.x, t.y, t);                       // 옆 적에게 한 번 더 튐
+        if (n && (n.x - t.x) ** 2 + (n.y - t.y) ** 2 < 170 * 170) { G.fx.push({ line: true, x: t.x, y: t.y, x2: n.x, y2: n.y, life: 0.15, max: 0.15, col: "#ffe94d" }); damage(n, dmg * 0.6, true); n.hitT = 0.06; }
+        beep("sawtooth", 1400, 0.06, 0.025, -900);
+        G.shockT = 0.45;
+      } else G.shockT = 0.1;
+    }
+  }
+}
+function drawPermHud() {
+  if (!G.perm) return;
+  const it = PERMS.find((x) => x.id === G.perm), x = 12 + 6 * 24 + 8, y = H - 40;   // 목숨 6개 자리 오른쪽에 고정 → 목숨과 안 겹침
+  ctx.fillStyle = "rgba(6,10,30,.7)"; ctx.strokeStyle = "#ff4d6d"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, 30, 30, 6) : ctx.rect(x, y, 30, 30); ctx.fill(); ctx.stroke();
+  ctx.drawImage(IMG[it.img], x + 3, y + 3, 24, 24);
+  if (G.perm === "shock" && G.shockT > 0.3) { ctx.fillStyle = "rgba(255,233,77,.35)"; ctx.fillRect(x, y, 30, 30); }
 }

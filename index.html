@@ -56,6 +56,11 @@
       <p class="sub">함께 싸울 기체를 고르세요 · 🔒 기체는 상점에서 살 수 있어요</p>
       <p class="wallet">💰 보유 포인트 <b class="pts">0</b> P</p>
       <div class="ships" id="ships"></div>
+      <div class="equip-box">
+        <h3 class="shop-h">💍 영구 아이템 장착 <small>게임마다 하나만 장착할 수 있어요</small></h3>
+        <div class="equip-row" id="equipRow"></div>
+        <p class="equip-info" id="equipInfo"></p>
+      </div>
       <div class="row">
         <button class="btn ghost" data-back>◀ BACK</button>
         <button class="btn ghost" id="selShop">🛒 SHOP</button>
@@ -195,6 +200,19 @@
       </div>
 
       <div class="how-page" hidden>
+        <h3>💍 영구 아이템</h3>
+        <ul class="howto">
+          <li><b>상점 → 💍 영구 아이템</b>에서 사요. <b>한 번 사면 계속</b> 내 것이에요.</li>
+          <li>게임 전에 <b>기체 선택 화면</b> 아래에서 <b>하나만</b> 장착해요. 게임 중에는 바꿀 수 없어요.</li>
+          <li>장착한 아이템은 게임 화면 <b>왼쪽 아래, 목숨 옆</b>에 빨간 테두리로 보여요.</li>
+        </ul>
+        <div class="how-items">
+          <div><img src="perm1.png" alt=""><b>조커 배터리</b><span>6,000P</span><p>파워가 언제나 <b>4단계</b>. 맞아도 안 줄어요.</p></div>
+          <div><img src="perm2.png" alt=""><b>쇼킹 그레네이드</b><span>4,500P</span><p>가까이 온 적에게 <b>자동으로 번개</b>가 튀어요.</p></div>
+          <div><img src="perm3.png" alt=""><b>마그넷 링</b><span>2,500P</span><p>떨어진 <b>P와 ♥</b>가 나에게 끌려와요.</p></div>
+          <div><img src="perm4.png" alt=""><b>파워 컴벳</b><span>5,000P</span><p><b>유도 미사일</b>이 함께 나가요.</p></div>
+          <div><img src="perm5.png" alt=""><b>레이저 미러</b><span>5,500P</span><p>내 총알이 <b>벽에 한 번 튕겨요</b>.</p></div>
+        </div>
         <h3>일회성 아이템이란?</h3>
         <ul class="howto">
           <li><b>상점 → 🎒 일회성 아이템</b>에서 포인트로 사요. 한 번 쓰면 없어져요.</li>
@@ -292,6 +310,8 @@
       <div class="shop-grid" id="shopGrid"></div>
       <h3 class="shop-h">🎒 일회성 아이템 <small>게임 중에 아래 버튼이나 숫자키 1~5로 써요 · 종류마다 9개까지</small></h3>
       <div class="shop-grid item-grid" id="itemGrid"></div>
+      <h3 class="shop-h">💍 영구 아이템 <small>한 번 사면 계속 내 것 · 기체 선택 화면에서 하나만 장착해요</small></h3>
+      <div class="shop-grid item-grid" id="permGrid"></div>
       <p class="shop-msg" id="shopMsg"></p>
       <div class="row">
         <button class="btn ghost" id="shopBack">◀ BACK</button>
@@ -311,6 +331,7 @@
         <button data-tab="boss">💀 중간 보스</button>
         <button data-tab="final">👑 최종 보스</button>
         <button data-tab="item">🎒 아이템</button>
+        <button data-tab="perm">💍 영구 아이템</button>
         <button data-tab="planet">🪐 행성</button>
         <button data-tab="company">🏢 엑셀윙즈</button>
         <button data-tab="music">🎵 음악</button>

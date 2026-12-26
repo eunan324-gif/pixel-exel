@@ -360,3 +360,18 @@ kbd { display: inline-block; min-width: 24px; padding: 2px 6px; margin: 1px; bor
 .co-sec h4 { margin: 0 0 6px; color: #ffd23c; font-size: 15px; }
 .co-sec p { margin: 0; line-height: 1.75; color: #dfe8ff; font-size: 14px; }
 .co-sec b { color: #8ff4ff; }
+
+/* 영구 아이템 */
+.equip-box { margin-top: 14px; }
+.equip-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.eq-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 2px solid #2a3770; border-radius: 12px; background: rgba(20,28,70,.55); }
+.eq-slot img { width: 46px; height: 46px; object-fit: contain; }
+.eq-slot .eq-none { width: 46px; height: 46px; display: grid; place-items: center; font-size: 24px; color: #6a7aa8; }
+.eq-slot small { font-size: 11px; color: #c7d3f0; line-height: 1.2; text-align: center; }
+.eq-slot.on { border-color: #ff4d6d; background: rgba(80,20,50,.55); box-shadow: 0 0 14px rgba(255,77,109,.45); }
+.eq-slot.locked img { filter: grayscale(1) brightness(.5); }
+.eq-slot.locked small { color: #ffd23c; }
+.equip-info { font-size: 13px; color: #c7d3f0; margin: 8px 2px 0; min-height: 18px; }
+.equip-info b { color: #ff8fa3; }
+.perm-card { border-color: #5a2a4a; }
+@media (max-width: 640px) { .equip-row { grid-template-columns: repeat(3, 1fr); } }
