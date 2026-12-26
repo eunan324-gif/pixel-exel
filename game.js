@@ -155,6 +155,7 @@ function menuGo(which) {
   if (which === "shop") openShop();
   if (which === "records") openRecords();
   if (which === "continue") continueGame();
+  if (which === "install") doInstall();
   if (which === "quit") {
     if (confirm("게임을 나가서 홈페이지로 돌아갈까요?")) location.href = "https://eunan324-gif.github.io/";
   }
@@ -1555,3 +1556,31 @@ function bossFrame(B) {
   const name = B.act ? `${B.id}_${B.act}` : `${B.id}_${a.idle[Math.floor(B.t * a.fps) % a.idle.length]}`;
   return IMG[name] && IMG[name].naturalWidth ? name : B.id;     // 그림이 아직 안 불러와졌으면 기본 그림
 }
+
+
+// =====================================================
+//  설치형 게임 (PWA): 오프라인 저장 + 설치 버튼
+// =====================================================
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let installEvt = null;
+function showInstall(on) { $("instOpen").hidden = !on; document.querySelector(".inst-m").hidden = !on; }
+if (location.protocol.startsWith("http") && "serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; showInstall(true); });
+addEventListener("appinstalled", () => { installEvt = null; showInstall(false); instMsg("🎉 설치 완료!", "<p>바탕화면(휴대폰은 홈 화면)의 <b>PIXEL EXEL</b> 아이콘으로 게임을 열 수 있어요. 한 번 열어 두면 <b>인터넷 없이도</b> 할 수 있어요.</p>"); });
+if (isIOS && !isStandalone() && location.protocol.startsWith("http")) showInstall(true);   // 아이폰은 설치 버튼 대신 안내
+function instMsg(title, html) { $("instModal").querySelector("h2").textContent = title; $("instText").innerHTML = html; $("instModal").hidden = false; }
+$("instClose").addEventListener("click", () => { SFX.menu(); $("instModal").hidden = true; });
+async function doInstall() {
+  if (installEvt) {
+    installEvt.prompt();
+    const r = await installEvt.userChoice; installEvt = null;
+    if (r.outcome !== "accepted") showInstall(false);
+    return;
+  }
+  if (isIOS) instMsg("📥 아이폰·아이패드에 설치", `<ol><li><b>사파리</b>로 이 페이지를 열어요</li><li>아래(또는 위)의 <b>공유 버튼 ⬆️</b>을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol>`);
+  else instMsg("📥 설치하기", `<p>주소창 오른쪽의 <b>설치 아이콘(⊕ 또는 💻)</b>을 누르거나, 브라우저 메뉴 <b>⋮ → 앱 설치(PIXEL EXEL 설치)</b>를 눌러요.</p><p>크롬이나 엣지에서 할 수 있어요.</p>`);
+}
+$("instOpen").addEventListener("click", () => { SFX.menu(); doInstall(); });

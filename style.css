@@ -318,3 +318,11 @@ kbd { display: inline-block; min-width: 24px; padding: 2px 6px; margin: 1px; bor
 .mini.danger { border-color: #ff4d6d; color: #ffb3c0; background: rgba(255,77,109,.12); }
 .diff-note { font-size: 12px; color: #8ff4ff; margin: 6px 4px 0; }
 @media (max-width: 640px) { .rng { width: 100%; } }
+
+/* 설치 */
+.inst-open { top: 39%; color: #9dff8a; border-color: #5ee83a; box-shadow: 0 0 14px rgba(94,232,58,.45); }
+.inst-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(0,0,10,.7); padding: 16px; }
+.inst-modal .panel { max-width: 440px; }
+.inst-modal ol { text-align: left; padding-left: 22px; line-height: 1.8; color: #dfe8ff; margin: 8px 0; }
+.inst-modal p { color: #c7d3f0; line-height: 1.6; margin: 6px 0; }
+.inst-modal b { color: #8ff4ff; }

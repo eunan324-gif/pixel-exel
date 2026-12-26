@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PIXEL EXEL</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#05071a">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PIXEL EXEL">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="style.css">
@@ -24,6 +32,7 @@
       <button class="dex-open" id="dexOpen">📖 DATABASE<small>도감</small></button>
       <button class="dex-open shop-open" id="shopOpen">🛒 SHOP<small>상점</small></button>
       <button class="dex-open rec-open" id="recOpen">🏆 RECORDS<small>기록</small></button>
+      <button class="dex-open inst-open" id="instOpen" hidden>📥 INSTALL<small>설치하기</small></button>
       <button class="dex-open cont-open" id="contOpen" hidden>▶ CONTINUE<small id="contInfo">이어하기</small></button>
     </div>
     <!-- 휴대폰 세로 화면용 큰 메뉴 -->
@@ -35,6 +44,7 @@
       <button class="btn ghost" data-mmenu="dex">📖 DATABASE (도감)</button>
       <button class="btn ghost" data-mmenu="shop">🛒 SHOP (상점)</button>
       <button class="btn ghost" data-mmenu="records">🏆 RECORDS (기록)</button>
+      <button class="btn ghost inst-m" data-mmenu="install" hidden>📥 INSTALL (설치하기)</button>
       <button class="btn ghost" data-mmenu="quit">QUIT</button>
     </nav>
   </section>
@@ -208,6 +218,11 @@
           <li>단, <b>이 브라우저에만</b> 저장돼요. 다른 컴퓨터·휴대폰에서는 처음부터예요 → 아래 <b>세이브 코드</b>로 옮길 수 있어요.</li>
           <li>브라우저의 방문 기록·쿠키를 지우면 기록도 지워질 수 있으니 세이브 코드를 꼭 보관해 두세요.</li>
         </ul>
+        <h3>📥 설치해서 하기</h3>
+        <ul class="howto">
+          <li>타이틀 오른쪽의 <b>📥 INSTALL</b>을 누르면 컴퓨터·휴대폰에 <b>앱처럼 설치</b>돼요. 아이폰은 사파리의 <b>공유 → 홈 화면에 추가</b>예요.</li>
+          <li>설치한 게임은 <b>인터넷 없이도</b> 할 수 있고, 기록은 사이트와 같이 써요.</li>
+        </ul>
         <h3>▶ 이어하기</h3>
         <ul class="howto">
           <li><b>스테이지가 시작될 때마다</b> 스테이지·점수·목숨·파워가 저장돼요.</li>
@@ -302,6 +317,15 @@
       <div class="row"><button class="btn" data-back>◀ BACK</button></div>
     </div>
   </section>
+
+  <!-- ===== 설치 안내 ===== -->
+  <div class="inst-modal" id="instModal" hidden>
+    <div class="panel small">
+      <h2>📥 INSTALL</h2>
+      <div id="instText"></div>
+      <div class="row"><button class="btn" id="instClose">확인</button></div>
+    </div>
+  </div>
 
   <!-- ===== 기록 ===== -->
   <section class="screen panel-screen" id="records" hidden>
