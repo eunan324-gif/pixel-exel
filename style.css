@@ -326,3 +326,37 @@ kbd { display: inline-block; min-width: 24px; padding: 2px 6px; margin: 1px; bor
 .inst-modal ol { text-align: left; padding-left: 22px; line-height: 1.8; color: #dfe8ff; margin: 8px 0; }
 .inst-modal p { color: #c7d3f0; line-height: 1.6; margin: 6px 0; }
 .inst-modal b { color: #8ff4ff; }
+
+/* 도감: 음악 */
+.dex-item .note-ic { width: 56px; height: 44px; display: grid; place-items: center; font-size: 26px; }
+.dex-item.playing { border-color: #5ee83a; }
+.dex-item.playing small::after { content: " ♪ 재생 중"; color: #9dff8a; }
+.jb { display: flex; flex-direction: column; gap: 14px; }
+.jb-cover { height: 170px; display: grid; place-items: center; border-radius: 12px; background: radial-gradient(circle, var(--glow, rgba(58,216,255,.25)), transparent 70%); position: relative; overflow: hidden; }
+.jb-cover img { max-width: 70%; max-height: 150px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(90,180,255,.5)); }
+.jb-cover.on img { animation: hover 2s ease-in-out infinite; }
+.jb-eq { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; height: 28px; align-items: flex-end; opacity: 0; transition: opacity .3s; }
+.jb-cover.on .jb-eq { opacity: 1; }
+.jb-eq i { width: 5px; background: #5ee83a; border-radius: 2px; animation: eq .8s ease-in-out infinite alternate; }
+.jb-eq i:nth-child(2) { animation-delay: -.2s; } .jb-eq i:nth-child(3) { animation-delay: -.5s; } .jb-eq i:nth-child(4) { animation-delay: -.1s; } .jb-eq i:nth-child(5) { animation-delay: -.6s; }
+@keyframes eq { from { height: 4px; } to { height: 28px; } }
+.jb-ctrl { display: flex; align-items: center; gap: 12px; }
+.jb-play { width: 54px; height: 54px; border-radius: 50%; border: 3px solid #5ee83a; background: rgba(94,232,58,.15); color: #9dff8a; font-size: 22px; flex: none; }
+.jb-play:hover { background: rgba(94,232,58,.3); }
+.jb-prog { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.jb-prog input { width: 100%; accent-color: #5ee83a; }
+.jb-time { display: flex; justify-content: space-between; font-family: "Press Start 2P", monospace; font-size: 9px; color: #8fa3cf; }
+.jb-opts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: #c7d3f0; }
+.jb-opts .mini.on { background: rgba(94,232,58,.25); border-color: #5ee83a; color: #dfffd8; }
+
+/* 도감: 행성 · 엑셀윙즈 */
+.mini-orb { width: 40px; height: 40px; margin: 2px 8px; border-radius: 50%; background: var(--orb); box-shadow: 0 0 12px var(--glow); flex: none; }
+.big-orb { width: 150px; height: 150px; border-radius: 50%; background: var(--orb); box-shadow: 0 0 40px var(--glow), inset -18px -18px 40px rgba(0,0,0,.55); animation: hover 4s ease-in-out infinite; }
+.natives { display: flex; flex-wrap: wrap; gap: 8px; }
+.native { display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; border: 1px solid #2a3770; border-radius: 10px; background: rgba(0,0,0,.25); font-size: 13px; color: #dfe8ff; }
+.native img { width: 40px; height: 32px; object-fit: contain; }
+.native small { color: #8fa3cf; font-size: 11px; display: block; }
+.co-sec { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid #2a3770; }
+.co-sec h4 { margin: 0 0 6px; color: #ffd23c; font-size: 15px; }
+.co-sec p { margin: 0; line-height: 1.75; color: #dfe8ff; font-size: 14px; }
+.co-sec b { color: #8ff4ff; }

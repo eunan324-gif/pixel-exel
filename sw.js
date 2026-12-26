@@ -1,6 +1,6 @@
 // PIXEL EXEL 오프라인 저장 장치 (서비스 워커)
 // 버전이 바뀌면 새 파일을 다시 받아 둬요.
-const VERSION = "px-20261226-134024";
+const VERSION = "px-20261226-135720";
 const FILES = ["apple-touch-icon.png", "bgm-stage1.mp3", "bgm-stage2.mp3", "bgm-stage3.mp3", "bgm-stage4.mp3", "bgm-stage5.mp3", "bgm-stage6.mp3", "bgm-stage7.mp3", "bgm-stage8.mp3", "bgm-title.mp3", "boss1.png", "boss2.png", "boss3.png", "boss4.png", "boss4_1.png", "boss4_2.png", "boss4_3.png", "boss4_4.png", "boss4_5.png", "boss4_6.png", "boss4_7.png", "boss4_8.png", "boss5.png", "boss5_1.png", "boss5_2.png", "boss5_3.png", "boss5_4.png", "boss5_5.png", "boss5_6.png", "boss5_7.png", "boss5_8.png", "boss6.png", "boss6_1.png", "boss6_2.png", "boss6_3.png", "boss6_4.png", "boss6_5.png", "boss6_6.png", "boss6_7.png", "boss6_8.png", "boss7.png", "boss8.png", "boss8_1.png", "boss8_2.png", "boss8_3.png", "boss8_4.png", "dex.js", "game.js", "icon-192.png", "icon-512.png", "icon-maskable.png", "index.html", "item1.png", "item2.png", "item3.png", "item4.png", "item5.png", "items.png", "manifest.webmanifest", "mob1.png", "mob10.png", "mob11.png", "mob12.png", "mob13.png", "mob14.png", "mob2.png", "mob3.png", "mob4.png", "mob5.png", "mob6.png", "mob7.png", "mob8.png", "mob9.png", "plane1.png", "plane2.png", "plane3.png", "plane4.png", "sp1.png", "sp2.png", "sp3.png", "sp4.png", "sp5.png", "sp6.png", "sp7.png", "sp8.png", "style.css", "title.jpg", "unknown.png"];
 
 self.addEventListener("install", (e) => {

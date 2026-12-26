@@ -132,6 +132,7 @@ addEventListener("pointerdown", unlock); addEventListener("keydown", unlock);
 const screens = ["title", "select", "stagesel", "settings", "howto", "dex", "shop", "records", "game"];
 function show(id) {
   screens.forEach((s) => ($(s).hidden = s !== id));
+  if (id !== "dex") jbStop();
   if (id === "title") { placeCursor(); playMusic("title"); showContinue(); }
 }
 
@@ -171,9 +172,12 @@ window.addEventListener("resize", placeCursor);
 // ---------- 도감 ----------
 let dexTab = "ship", dexIdx = 0;
 const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
-function openDex(tab = dexTab) { dexTab = tab; dexIdx = 0; drawDex(); show("dex"); }
+function openDex(tab = dexTab) { if (tab !== "music") jbStop(); dexTab = tab; dexIdx = tab === "music" && jbIdx >= 0 ? jbIdx : 0; drawDex(); show("dex"); }
 function drawDex() {
   document.querySelectorAll("#dexTabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === dexTab));
+  if (dexTab === "music") return drawJukebox();
+  if (dexTab === "planet") return drawPlanets();
+  if (dexTab === "company") return drawCompany();
   const list = DEX[dexTab];
   $("dexList").innerHTML = list.map((e, i) => `
     <button class="dex-item ${i === dexIdx ? "on" : ""}" data-i="${i}">
@@ -188,20 +192,20 @@ function drawDex() {
       <div>
         <div class="dex-name">${e.name}</div>
         <div class="dex-en">${e.en}</div>
-        <div class="dex-tags">${e.tags.map((t) => `<span>${t}</span>`).join("")}${dexTab === "special" ? `<span class="${owned.includes(e.img) ? "" : "danger"}">${owned.includes(e.img) ? "✓ 보유 중" : "🔒 미보유"}</span>` : ""}${e.danger ? `<span class="danger">위험도 ${stars(e.danger)}</span>` : ""}</div>
+        <div class="dex-tags">${e.tags.map((t) => `<span>${t}</span>`).join("")}${dexTab === "item" ? `<span>보유 ${inv[e.img === "item1" ? "heart" : e.img === "item2" ? "clover" : e.img === "item3" ? "diamond" : e.img === "item4" ? "bomb" : "bat"]}개</span>` : ""}${dexTab === "special" ? `<span class="${owned.includes(e.img) ? "" : "danger"}">${owned.includes(e.img) ? "✓ 보유 중" : "🔒 미보유"}</span>` : ""}${e.danger ? `<span class="danger">위험도 ${stars(e.danger)}</span>` : ""}</div>
         <div class="dex-stats">${stat}</div>
       </div>
     </div>
     ${isShip ? `<div class="dex-sec"><h4>▶ 역할</h4><p>${e.role}</p></div>` : ""}
-    <div class="dex-sec"><h4>▶ ${isShip ? "특징" : "특징과 공격"}</h4><ul>${e.feature.map((f) => `<li>${f}</li>`).join("")}</ul></div>
-    ${e.planet ? `<div class="dex-sec"><h4>▶ 출신 행성</h4>
-      <div class="planet" style="--orb:${e.planet.orb};--glow:${e.planet.glow}">
+    <div class="dex-sec"><h4>▶ ${isShip ? "특징" : dexTab === "item" ? "효과와 사용법" : "특징과 공격"}</h4><ul>${e.feature.map((f) => `<li>${f}</li>`).join("")}</ul></div>
+    ${e.planet || e.origin ? `<div class="dex-sec"><h4>▶ ${e.origin ? e.origin.label : "출신 행성"}</h4>
+      <div class="planet" style="--orb:${(e.planet || e.origin).orb};--glow:${(e.planet || e.origin).glow}">
         <span class="orb"></span>
-        <div><b>${e.planet.name}</b> <span class="dex-en" style="display:inline">${e.planet.en}</span><small>${e.planet.info}</small><p>${e.planet.text}</p></div>
+        <div><b>${(e.planet || e.origin).name}</b> <span class="dex-en" style="display:inline">${(e.planet || e.origin).en}</span><small>${(e.planet || e.origin).info}</small><p>${(e.planet || e.origin).text}</p></div>
       </div></div>` : ""}`;
 }
 $("dexTabs").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; SFX.menu(); openDex(b.dataset.tab); });
-$("dexList").addEventListener("click", (ev) => { const b = ev.target.closest(".dex-item"); if (!b) return; SFX.menu(); dexIdx = Number(b.dataset.i); drawDex(); });
+$("dexList").addEventListener("click", (ev) => { const b = ev.target.closest(".dex-item"); if (!b) return; SFX.menu(); dexIdx = Number(b.dataset.i); drawDex(); if (dexTab === "music") jbPlay(dexIdx); });
 $("dexOpen").addEventListener("click", () => { SFX.menu(); openDex(); });
 
 // ---------- 기체 선택 ----------
@@ -382,10 +386,11 @@ addEventListener("keydown", (e) => {
   } else if (!$("shop").hidden) {
     if (e.code === "Escape") $("shopBack").click();
   } else if (!$("dex").hidden) {
-    const tabs = ["ship", "special", "mob", "boss", "final"], n = DEX[dexTab].length;
+    const tabs = ["ship", "special", "mob", "boss", "final", "item", "planet", "company", "music"], n = dexTab === "music" ? TRACKS.length : dexTab === "planet" ? PLANETS.length : DEX[dexTab].length;
+    if (dexTab === "music" && (e.code === "Enter" || e.code === "Space")) { e.preventDefault(); jbToggle(dexIdx); return; }
     if (e.code === "ArrowDown") { dexIdx = (dexIdx + 1) % n; drawDex(); SFX.menu(); }
     if (e.code === "ArrowUp") { dexIdx = (dexIdx + n - 1) % n; drawDex(); SFX.menu(); }
-    if (e.code === "ArrowRight" || e.code === "ArrowLeft") { const t = (tabs.indexOf(dexTab) + (e.code === "ArrowRight" ? 1 : 4)) % 5; SFX.menu(); openDex(tabs[t]); }
+    if (e.code === "ArrowRight" || e.code === "ArrowLeft") { const t = (tabs.indexOf(dexTab) + (e.code === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length; SFX.menu(); openDex(tabs[t]); }
     if (e.code === "Escape") show("title");
   } else if (!$("howto").hidden) {
     if (e.code === "ArrowRight") openHow((howIdx + 1) % 6);
@@ -1584,3 +1589,140 @@ async function doInstall() {
   else instMsg("📥 설치하기", `<p>주소창 오른쪽의 <b>설치 아이콘(⊕ 또는 💻)</b>을 누르거나, 브라우저 메뉴 <b>⋮ → 앱 설치(PIXEL EXEL 설치)</b>를 눌러요.</p><p>크롬이나 엣지에서 할 수 있어요.</p>`);
 }
 $("instOpen").addEventListener("click", () => { SFX.menu(); doInstall(); });
+
+
+// =====================================================
+//  도감: 배경음악 듣기 (주크박스)
+// =====================================================
+const josaWa = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 ? "과" : "와"; };   // 받침 있으면 "과"
+const TRACKS = [
+  { key: "title", name: "PIXEL EXEL 메인 테마", where: "타이틀 화면", img: "plane4", glow: "rgba(255,80,90,.3)", text: "게임을 켜면 가장 먼저 들리는 곡이에요. EXEL 편대가 출격을 준비하는 격납고의 분위기를 떠올려 보세요." },
+  ...STAGES.map((s, i) => ({ key: "stage" + (i + 1), name: `${s.name} 테마`, where: s.planet, img: s.boss, glow: STAGE_GLOW[i],
+    text: `${s.name}에서 흐르는 곡이에요. 보스 <b>${BOSS[s.boss].kr}</b>${josaWa(BOSS[s.boss].kr)} 싸울 때도 이 음악이 함께해요.${s.final ? " 마지막 결전의 곡이에요!" : ""}` })),
+];
+var jb = new Audio(); jb.preload = "metadata";
+var jbIdx = -1, jbLoop = true, jbTimer = null;
+jb.addEventListener("ended", () => { if (!jbLoop) { const n = (jbIdx + 1) % TRACKS.length; dexIdx = n; jbPlay(n); } });
+const mmss = (t) => (isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "-:--");
+function jbPlay(i) {
+  const t = TRACKS[i]; if (!t) return;
+  stopMusic();                                    // 원래 배경음악은 잠깐 멈춤
+  if (jbIdx !== i || !jb.src) { jb.src = BGM[t.key]; jb.currentTime = 0; }
+  jbIdx = i; jb.loop = jbLoop; jb.volume = Math.max(0.05, musicVolume());
+  jb.play().catch(() => {});
+  clearInterval(jbTimer); jbTimer = setInterval(jbTick, 250);
+  drawDex();
+}
+function jbToggle(i) { if (jbIdx === i && !jb.paused) { jb.pause(); drawDex(); } else jbPlay(i); }
+function jbStop() {
+  if (!jb || (jbIdx < 0 && jb.paused)) return;      // 처음 불러올 때는 아직 없음
+  jb.pause(); clearInterval(jbTimer); jbIdx = -1;
+  if (!$("title").hidden || !$("dex").hidden) resumeMusic();     // 타이틀 음악 다시
+}
+function jbTick() {
+  const s = $("jbSeek"); if (!s) return;
+  if (!s.matches(":active")) s.value = jb.duration ? (jb.currentTime / jb.duration) * 1000 : 0;
+  $("jbCur").textContent = mmss(jb.currentTime); $("jbDur").textContent = mmss(jb.duration);
+}
+function drawJukebox() {
+  $("dexList").innerHTML = TRACKS.map((t, i) => `
+    <button class="dex-item ${i === dexIdx ? "on" : ""} ${i === jbIdx && !jb.paused ? "playing" : ""}" data-i="${i}">
+      <img src="${t.img}.png" alt=""><span><b>${t.name}</b><small>${t.where}</small></span>
+    </button>`).join("");
+  const t = TRACKS[dexIdx], on = dexIdx === jbIdx && !jb.paused;
+  $("dexDetail").innerHTML = `
+    <div class="jb">
+      <div class="jb-cover ${on ? "on" : ""}" style="--glow:${t.glow}"><img src="${t.img}.png" alt=""><div class="jb-eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div><div class="dex-name">🎵 ${t.name}</div><div class="dex-en">${t.where}</div></div>
+      <div class="jb-ctrl">
+        <button class="jb-play" id="jbPlay" aria-label="재생">${on ? "❚❚" : "▶"}</button>
+        <div class="jb-prog"><input type="range" id="jbSeek" min="0" max="1000" value="0" ${dexIdx === jbIdx ? "" : "disabled"}><div class="jb-time"><span id="jbCur">0:00</span><span id="jbDur">${dexIdx === jbIdx ? mmss(jb.duration) : "-:--"}</span></div></div>
+      </div>
+      <div class="jb-opts">
+        <button class="mini ${jbLoop ? "on" : ""}" id="jbLoop">🔁 한 곡 반복</button>
+        <button class="mini ${jbLoop ? "" : "on"}" id="jbNext">⏭ 끝나면 다음 곡</button>
+        <span>음량은 설정의 <b>음악 크기</b>를 따라가요</span>
+      </div>
+      <div class="dex-sec"><h4>▶ 곡 소개</h4><p>${t.text}</p></div>
+    </div>`;
+  if (dexIdx === jbIdx) jbTick();
+}
+$("dexDetail").addEventListener("click", (e) => {
+  if (dexTab !== "music") return;
+  if (e.target.closest("#jbPlay")) jbToggle(dexIdx);
+  if (e.target.closest("#jbLoop")) { jbLoop = true; jb.loop = true; drawDex(); }
+  if (e.target.closest("#jbNext")) { jbLoop = false; jb.loop = false; drawDex(); }
+});
+$("dexDetail").addEventListener("input", (e) => {
+  if (e.target.id === "jbSeek" && jb.duration) jb.currentTime = (e.target.value / 1000) * jb.duration;
+});
+jb.addEventListener("loadedmetadata", () => { if (dexTab === "music" && !$("dex").hidden) jbTick(); });
+
+
+// =====================================================
+//  도감: 행성 (도감 속 행성 이야기를 모아서 보여 줌)
+// =====================================================
+const PLANETS = (() => {
+  const home = { name: "지구", en: "EARTH", orb: "radial-gradient(circle at 35% 35%, #bfe8ff, #2a7aff 40%, #1a9a4a 55%, #0a2050)", glow: "#3aa8ff",
+    info: "엑셀윙즈 본사가 있는 우리의 고향", text: "푸른 바다와 초록 땅이 있는 행성이에요. 하늘 도시 윙즈 시티에 엑셀윙즈 본사가 있고, EXEL 편대는 이곳에서 출격해요. 군단이 노리는 다음 목표이기도 해요.", natives: [], stages: [], home: true };
+  const map = new Map(), kinds = { mob: "잡몹", boss: "중간 보스", final: "최종 보스" };
+  const where = (img) => STAGES.map((s, i) => (s.boss === img || s.mobs.includes(img) ? i + 1 : 0)).filter(Boolean);
+  for (const t of ["final", "boss", "mob"]) for (const e of DEX[t]) {
+    const p = e.planet; if (!p) continue;
+    if (!map.has(p.name)) map.set(p.name, { ...p, natives: [], stages: [] });
+    const P = map.get(p.name);
+    P.natives.push({ img: e.img, name: e.name, kind: kinds[t] });
+    for (const s of where(e.img)) if (!P.stages.includes(s)) P.stages.push(s);
+  }
+  for (const it of DEX.item) {                                   // 아이템의 고향인 행성
+    const n = it.origin.name.split(" ").pop();
+    if (map.has(n)) map.get(n).items = [...(map.get(n).items || []), it];
+  }
+  const list = [...map.values()].map((P) => ({ ...P, stages: P.stages.sort((a, b) => a - b) }));
+  list.sort((a, b) => (a.stages[0] || 99) - (b.stages[0] || 99) || (a.natives[0].kind === "잡몹") - (b.natives[0].kind === "잡몹"));
+  return [home, ...list];
+})();
+function drawPlanets() {
+  $("dexList").innerHTML = PLANETS.map((p, i) => `
+    <button class="dex-item ${i === dexIdx ? "on" : ""}" data-i="${i}">
+      <span class="mini-orb" style="--orb:${p.orb};--glow:${p.glow}"></span><span><b>${p.name}</b><small>${p.en}</small></span>
+    </button>`).join("");
+  const p = PLANETS[dexIdx];
+  const tags = [p.home ? "우리의 고향" : "군단이 차지한 행성", ...(p.stages.length ? [p.stages.map((s) => "STAGE " + s).join(" · ")] : p.home ? [] : ["게임에는 아직 안 나와요"])];
+  $("dexDetail").innerHTML = `
+    <div class="dex-top">
+      <div class="dex-pic"><span class="big-orb" style="--orb:${p.orb};--glow:${p.glow}"></span></div>
+      <div>
+        <div class="dex-name">${p.name}</div>
+        <div class="dex-en">${p.en}</div>
+        <div class="dex-tags">${tags.map((t) => `<span>${t}</span>`).join("")}</div>
+        <p style="color:#c7d3f0;margin:10px 0 0">${p.info}</p>
+      </div>
+    </div>
+    <div class="dex-sec"><h4>▶ 행성 이야기</h4><p>${p.text}</p></div>
+    ${p.natives.length ? `<div class="dex-sec"><h4>▶ 이곳 출신</h4><div class="natives">${p.natives.map((n) => `<span class="native"><img src="${n.img}.png" alt=""><span>${n.name}<small>${n.kind}</small></span></span>`).join("")}</div></div>` : ""}
+    ${p.items ? `<div class="dex-sec"><h4>▶ 이곳에서 온 아이템</h4><div class="natives">${p.items.map((n) => `<span class="native"><img src="${n.img}.png" alt=""><span>${n.name}<small>일회성 아이템</small></span></span>`).join("")}</div></div>` : ""}
+    ${p.home ? `<div class="dex-sec"><h4>▶ 이곳 출신</h4><div class="natives"><span class="native"><img src="plane4.png" alt=""><span>EXEL 편대<small>엑셀윙즈의 조종사들</small></span></span></div></div>` : ""}`;
+}
+
+// =====================================================
+//  도감: 엑셀윙즈 (회사와 이야기)
+// =====================================================
+function drawCompany() {
+  const list = DEX.company;
+  $("dexList").innerHTML = list.map((e, i) => `
+    <button class="dex-item ${i === dexIdx ? "on" : ""}" data-i="${i}">
+      <img src="${e.img}.png" alt=""><span><b>${e.name}</b><small>${e.en}</small></span>
+    </button>`).join("");
+  const e = list[dexIdx];
+  $("dexDetail").innerHTML = `
+    <div class="dex-top">
+      <div class="dex-pic"><img src="${e.img}.png" alt="${e.name}" ${e.img === "icon-512" ? 'style="border-radius:22px;max-height:150px"' : ""}></div>
+      <div>
+        <div class="dex-name">${e.name}</div>
+        <div class="dex-en">${e.en}</div>
+        <div class="dex-tags">${e.tags.map((t) => `<span>${t}</span>`).join("")}</div>
+      </div>
+    </div>
+    ${e.sections.map(([h, p]) => `<div class="co-sec"><h4>${h}</h4><p>${p}</p></div>`).join("")}`;
+}
