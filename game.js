@@ -634,9 +634,9 @@ function explode(x, y, n = 18, col = ["#ffd23c", "#ff7a2f", "#fff"], big = 1) {
   }
 }
 function drop(x, y, force) {
-  const r = Math.random();
-  if (force === "both") { G.items.push({ x: x - 20, y, kind: "P", t: 0 }); G.items.push({ x: x + 20, y, kind: "H", t: 0 }); return; }
-  if (r < 0.07) G.items.push({ x, y, kind: "P", t: 0 });
+  const r = Math.random(), P = G.perm === "joker" ? "H" : "P";      // 조커 배터리를 끼면 P 대신 하트가 나와요
+  if (force === "both") { G.items.push({ x: x - 20, y, kind: P, t: 0 }); G.items.push({ x: x + 20, y, kind: "H", t: 0 }); return; }
+  if (r < 0.07) G.items.push({ x, y, kind: P, t: 0 });
   else if (r < 0.095) G.items.push({ x, y, kind: "H", t: 0 });
 }
 
@@ -1740,7 +1740,7 @@ function drawCompany() {
 //  영구 아이템 (한 번 사면 계속 · 게임 전에 하나만 장착)
 // =====================================================
 var PERMS = [
-  { id: "joker",  img: "perm1", name: "조커 배터리",     price: 6000, desc: "파워가 언제나 최대(4단계)로 유지돼요. 맞아도 안 줄어요" },
+  { id: "joker",  img: "perm1", name: "조커 배터리",     price: 6000, desc: "파워가 언제나 최대(4단계)로 유지되고, 적이 P 대신 ♥를 떨어뜨려요" },
   { id: "shock",  img: "perm2", name: "쇼킹 그레네이드", price: 4500, desc: "가까이 온 적에게 자동으로 번개가 튀어요 (스톰레인 썬더볼트의 감전 능력)" },
   { id: "magnet", img: "perm3", name: "마그넷 링",       price: 2500, desc: "떨어진 P와 ♥가 내 비행기 쪽으로 끌려와요" },
   { id: "combat", img: "perm4", name: "파워 컴벳",       price: 5000, desc: "유도 미사일이 함께 발사돼요 (갤럭시 블로우의 능력)" },
