@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PIXEL EXEL</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== 타이틀 화면 ===== -->
+  <section class="screen" id="title">
+    <div class="title-box">
+      <img src="title.jpg" alt="PIXEL EXEL" draggable="false">
+      <!-- 그림 속 메뉴 글자 위에 투명 버튼을 겹쳐 둠 -->
+      <button class="hot" data-menu="start"    style="left:35%;top:62%;width:30%;height:8.5%" aria-label="게임 시작"></button>
+      <button class="hot" data-menu="settings" style="left:43.5%;top:71%;width:13.5%;height:4.8%" aria-label="설정"></button>
+      <button class="hot" data-menu="howto"    style="left:41.5%;top:75.8%;width:17.5%;height:4.8%" aria-label="조작법"></button>
+      <button class="hot" data-menu="quit"     style="left:46%;top:80.6%;width:8%;height:4.8%" aria-label="나가기"></button>
+      <div class="cursor" id="cursor"><span>▶</span><span>◀</span></div>
+      <p class="title-hint">방향키 ↑↓ + Enter, 또는 클릭 · D: 도감 · S: 상점 · R: 기록 · C: 이어하기</p>
+      <button class="dex-open" id="dexOpen">📖 DATABASE<small>도감</small></button>
+      <button class="dex-open shop-open" id="shopOpen">🛒 SHOP<small>상점</small></button>
+      <button class="dex-open rec-open" id="recOpen">🏆 RECORDS<small>기록</small></button>
+      <button class="dex-open cont-open" id="contOpen" hidden>▶ CONTINUE<small id="contInfo">이어하기</small></button>
+    </div>
+    <!-- 휴대폰 세로 화면용 큰 메뉴 -->
+    <nav class="mobile-menu">
+      <button class="btn cont-m" data-mmenu="continue" hidden>▶ CONTINUE (이어하기)</button>
+      <button class="btn" data-mmenu="start">▶ GAME START</button>
+      <button class="btn ghost" data-mmenu="settings">SETTINGS</button>
+      <button class="btn ghost" data-mmenu="howto">HOW TO PLAY</button>
+      <button class="btn ghost" data-mmenu="dex">📖 DATABASE (도감)</button>
+      <button class="btn ghost" data-mmenu="shop">🛒 SHOP (상점)</button>
+      <button class="btn ghost" data-mmenu="records">🏆 RECORDS (기록)</button>
+      <button class="btn ghost" data-mmenu="quit">QUIT</button>
+    </nav>
+  </section>
+
+  <!-- ===== 기체 선택 ===== -->
+  <section class="screen panel-screen" id="select" hidden>
+    <div class="panel wide">
+      <h2>SELECT YOUR SHIP</h2>
+      <p class="sub">함께 싸울 기체를 고르세요 · 🔒 기체는 상점에서 살 수 있어요</p>
+      <p class="wallet">💰 보유 포인트 <b class="pts">0</b> P</p>
+      <div class="ships" id="ships"></div>
+      <div class="row">
+        <button class="btn ghost" data-back>◀ BACK</button>
+        <button class="btn ghost" id="selShop">🛒 SHOP</button>
+        <button class="btn" id="goBtn">NEXT ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 설정 ===== -->
+  <section class="screen panel-screen" id="settings" hidden>
+    <div class="panel set-panel">
+      <h2>SETTINGS</h2>
+      <p class="sub">바꾸는 즉시 자동으로 저장돼요</p>
+      <div class="set-body">
+        <h3 class="set-h">🔊 소리</h3>
+        <label class="opt">전체 음량 <span class="rng"><input type="range" id="master" min="0" max="100"><output id="masterV"></output></span></label>
+        <label class="opt">배경음악 <input type="checkbox" id="music"></label>
+        <label class="opt sub-opt">음악 크기 <span class="rng"><input type="range" id="musicVol" min="0" max="100"><output id="musicVolV"></output></span></label>
+        <label class="opt">효과음 <input type="checkbox" id="sound"></label>
+        <label class="opt sub-opt">효과음 크기 <span class="rng"><input type="range" id="volume" min="0" max="100"><output id="volumeV"></output></span></label>
+        <label class="opt sub-opt">총 쏘는 소리 <input type="checkbox" id="shotSound"></label>
+        <div class="opt"><span>소리 들어보기</span><span class="set-btns"><button class="mini" data-test="shot">발사</button><button class="mini" data-test="boom">폭발</button><button class="mini" data-test="power">아이템</button><button class="mini" data-test="warn">경고</button></span></div>
+
+        <h3 class="set-h">🖥 화면</h3>
+        <label class="opt">화면 흔들림 <input type="checkbox" id="shake"></label>
+        <label class="opt">번쩍임 효과 <small class="opt-note">맞거나 폭탄이 터질 때 화면이 하얗게 번쩍여요. 눈이 부시면 끄세요</small><input type="checkbox" id="flash"></label>
+        <label class="opt">내 판정 점 항상 보이기 <small class="opt-note">비행기 가운데 맞는 곳을 동그라미로 보여 줘요</small><input type="checkbox" id="hitbox"></label>
+        <label class="opt">아이템 버튼 보이기 <small class="opt-note">끄면 숫자키 1~5로만 아이템을 써요</small><input type="checkbox" id="itemBarOn"></label>
+
+        <h3 class="set-h">🎮 게임 · 조작</h3>
+        <label class="opt">난이도
+          <span class="seg" id="diff">
+            <button data-v="easy">쉬움</button><button data-v="normal">보통</button><button data-v="hard">어려움</button>
+          </span>
+        </label>
+        <p class="diff-note" id="diffNote"></p>
+        <label class="opt">자동 발사 <small class="opt-note">스페이스바를 안 눌러도 계속 쏴요 (휴대폰은 항상 자동)</small><input type="checkbox" id="autofire"></label>
+        <label class="opt">터치 감도 <small class="opt-note">휴대폰에서 손가락을 끈 만큼 비행기가 움직이는 정도</small><span class="rng"><input type="range" id="touchSens" min="6" max="20"><output id="touchSensV"></output></span></label>
+        <label class="opt">창을 벗어나면 자동 일시정지 <input type="checkbox" id="autoPause"></label>
+
+        <h3 class="set-h">💾 데이터</h3>
+        <div class="opt"><span>설정 처음으로 <small class="opt-note">이 화면의 설정만 처음 값으로 돌려요</small></span><button class="mini" id="resetSettings">초기화</button></div>
+        <div class="opt"><span>모든 기록 지우기 <small class="opt-note">포인트, 기체, 아이템, 스테이지, 순위, 통계가 모두 지워져요. 되돌릴 수 없어요!</small></span><button class="mini danger" id="wipeAll">전부 지우기</button></div>
+      </div>
+      <div class="row"><button class="btn" id="settingsBack">◀ BACK</button></div>
+    </div>
+  </section>
+
+  <!-- ===== 조작법 ===== -->
+  <section class="screen panel-screen" id="howto" hidden>
+    <div class="panel wide howto-panel">
+      <h2>HOW TO PLAY</h2>
+      <nav class="dex-tabs" id="howTabs">
+        <button data-h="0" class="on">🎮 조작</button>
+        <button data-h="1">🗺 진행</button>
+        <button data-h="2">🚀 기체·상점</button>
+        <button data-h="3">🎒 아이템</button>
+        <button data-h="4">💾 기록 저장</button>
+        <button data-h="5">💡 팁</button>
+      </nav>
+
+      <div class="how-page">
+        <h3>키보드 (PC)</h3>
+        <table class="how-keys">
+          <tr><td><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>비행기 이동</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>발사 (누르고 있으면 계속 쏴요 · 설정에서 <b>자동 발사</b>를 켜면 안 눌러도 돼요)</td></tr>
+          <tr><td><kbd>1</kbd> ~ <kbd>5</kbd></td><td>아이템 쓰기 (1 하트 젬 · 2 스텔스 클로버 · 3 포인트 다이아 · 4 스페이드 봄버 · 5 배트 팬던트)</td></tr>
+          <tr><td><kbd>P</kbd> / <kbd>Esc</kbd></td><td>일시정지</td></tr>
+        </table>
+        <h3>타이틀 화면 단축키</h3>
+        <table class="how-keys">
+          <tr><td><kbd>↑</kbd><kbd>↓</kbd> + <kbd>Enter</kbd></td><td>메뉴 고르기</td></tr>
+          <tr><td><kbd>C</kbd></td><td>이어하기 (저장된 게임이 있을 때)</td></tr>
+          <tr><td><kbd>D</kbd> · <kbd>S</kbd> · <kbd>R</kbd></td><td>도감 · 상점 · 기록</td></tr>
+        </table>
+        <h3>휴대폰</h3>
+        <ul class="howto">
+          <li>화면을 <b>손가락으로 끌면</b> 비행기가 따라 움직여요. 손가락이 비행기를 가리지 않게 아무 곳이나 끌어도 돼요.</li>
+          <li>발사는 <b>자동</b>이에요.</li>
+          <li>아이템은 화면 아래 <b>아이템 버튼</b>을 톡 누르면 돼요.</li>
+          <li>오른쪽 위 <b>II</b> 버튼이 일시정지예요.</li>
+        </ul>
+        <h3>내 비행기가 맞는 곳</h3>
+        <ul class="howto"><li>비행기 그림 전체가 아니라 <b>가운데의 작은 점</b>만 맞는 판정이에요. 탄 사이로 아슬아슬하게 빠져나갈 수 있어요!</li></ul>
+      </div>
+
+      <div class="how-page" hidden>
+        <h3>게임 순서</h3>
+        <ol class="how-steps">
+          <li><b>GAME START</b> → 기체 고르기 → <b>NEXT ▶</b></li>
+          <li><b>스테이지 선택</b>에서 출발할 스테이지를 골라요. 처음엔 STAGE 1만 열려 있어요.</li>
+          <li>잡몹이 몰려와요. 버티면서 물리쳐요.</li>
+          <li>시간이 지나면 <b>WARNING!</b>과 함께 <b>중간 보스</b>가 나타나요. 위쪽의 체력바를 다 깎으면 클리어!</li>
+          <li>클리어하면 다음 스테이지로 바로 이어져요.</li>
+        </ol>
+        <h3>스테이지 8개</h3>
+        <ul class="howto">
+          <li>STAGE 1~7에는 각각 <b>중간 보스</b>가 있고, <b>STAGE 8</b>에서 <b>최종 보스 파워 스페이스 쉽</b>이 기다려요.</li>
+          <li>최종 보스를 쓰러뜨리면 <b>🏆 ALL CLEAR!</b></li>
+          <li>새 스테이지에 <b>한 번 도착하면</b> 스테이지 선택에서 열려서 다음부터 거기서 시작할 수 있어요.</li>
+          <li>중간 스테이지부터 시작하면 <b>파워를 미리 채워 줘요</b> (2~4단계).</li>
+        </ul>
+        <h3>떨어지는 아이템</h3>
+        <ul class="howto">
+          <li><span class="item p">P</span> 공격력 UP (최대 4단계 · 가득 차면 +1000점)</li>
+          <li><span class="item h">♥</span> 목숨 +1 (최대 6개 · 가득 차면 +1000점)</li>
+          <li>보스를 쓰러뜨리면 둘 다 떨어져요.</li>
+        </ul>
+        <h3>맞으면?</h3>
+        <ul class="howto">
+          <li>목숨이 1개 줄고 <b>파워가 1단계</b> 내려가요. 화면의 적 탄은 모두 사라지고 잠깐 무적이 돼요.</li>
+          <li>목숨이 0개가 되면 <b>GAME OVER</b>.</li>
+          <li>난이도(설정)에 따라 목숨 수와 적의 공격 세기가 달라요. <b>쉬움</b>은 목숨 +2개!</li>
+        </ul>
+      </div>
+
+      <div class="how-page" hidden>
+        <h3>포인트 모으기</h3>
+        <ul class="howto">
+          <li>게임이 끝나면 <b>점수 10점 = 1포인트</b>로 바뀌어 쌓여요.</li>
+          <li>최종 보스까지 깨면 <b>클리어 보너스 3,000P</b>!</li>
+          <li><b>포인트 다이아</b> 아이템을 쓰면 더 많이 모을 수 있어요.</li>
+        </ul>
+        <h3>기본 기체 4대 (처음부터 쓸 수 있어요)</h3>
+        <ul class="howto">
+          <li><b>레드 엑셀</b> 균형 잡힌 기본 기체</li>
+          <li><b>바이올렛 스피어</b> 빠르고 날렵해요</li>
+          <li><b>화이트 가디언</b> 넓게 쏘고 목숨 +1</li>
+          <li><b>나이트 윙</b> 느리지만 한 방이 강해요</li>
+        </ul>
+        <h3>특수 기체 8대 (상점에서 사요 · 2,500~6,000P)</h3>
+        <ul class="howto">
+          <li>초승달 파동, 불꽃 + 부활, 얼음, 연쇄 번개, 독, 유도 미사일, 관통 레이저, 반사탄처럼 <b>특별한 공격</b>을 해요.</li>
+          <li>한 번 사면 계속 내 것이에요. 기체 선택 화면의 🔒 기체를 누르면 상점으로 바로 가요.</li>
+          <li>각 기체의 자세한 능력은 <b>📖 DATABASE(도감)</b>에서 볼 수 있어요.</li>
+        </ul>
+      </div>
+
+      <div class="how-page" hidden>
+        <h3>일회성 아이템이란?</h3>
+        <ul class="howto">
+          <li><b>상점 → 🎒 일회성 아이템</b>에서 포인트로 사요. 한 번 쓰면 없어져요.</li>
+          <li>종류마다 <b>9개까지</b> 가지고 다닐 수 있어요. 다음 게임에도 그대로 남아 있어요.</li>
+          <li>게임 중에 <b>숫자키 1~5</b> 또는 화면 아래 <b>아이템 버튼</b>으로 써요. 버튼의 노란 숫자가 가진 개수예요.</li>
+          <li>쓰고 있는 효과는 화면 <b>오른쪽 위</b>에 남은 시간이 나와요.</li>
+        </ul>
+        <div class="how-items">
+          <div><img src="item1.png" alt=""><b>1 · 하트 젬</b><span>800P</span><p>목숨 1개 회복 (최대 6개). 목숨이 가득하면 쓰이지 않아요.</p></div>
+          <div><img src="item2.png" alt=""><b>2 · 스텔스 클로버</b><span>1,200P</span><p><b>6초</b> 동안 투명해져서 적의 탄과 몸이 나를 통과해요.</p></div>
+          <div><img src="item3.png" alt=""><b>3 · 포인트 다이아</b><span>1,500P</span><p><b>30초</b> 동안 적을 물리칠 때마다 포인트 <b>3배</b>. 보스를 잡기 직전에 쓰면 이득!</p></div>
+          <div><img src="item4.png" alt=""><b>4 · 스페이드 봄버</b><span>2,000P</span><p>화면의 잡몹과 적 탄을 <b>모두</b> 날리고 보스 체력을 <b>30%</b> 깎아요. 위험할 때 비상 탈출용!</p></div>
+          <div><img src="item5.png" alt=""><b>5 · 배트 팬던트</b><span>2,500P</span><p><b>10초</b> 동안 붉은 베리어. 적 탄을 막고, 닿은 적의 체력을 빨아들여요. 많이 빨아들이면 <b>목숨 +1</b>! (최종 보스의 레이저는 못 막아요)</p></div>
+        </div>
+      </div>
+
+      <div class="how-page" hidden>
+        <h3>자동으로 저장되는 것</h3>
+        <ul class="howto">
+          <li><b>포인트, 산 기체, 산 아이템 개수, 열린 스테이지, 최고 점수, 설정</b>은 따로 누르지 않아도 자동으로 저장돼요.</li>
+          <li>단, <b>이 브라우저에만</b> 저장돼요. 다른 컴퓨터·휴대폰에서는 처음부터예요 → 아래 <b>세이브 코드</b>로 옮길 수 있어요.</li>
+          <li>브라우저의 방문 기록·쿠키를 지우면 기록도 지워질 수 있으니 세이브 코드를 꼭 보관해 두세요.</li>
+        </ul>
+        <h3>▶ 이어하기</h3>
+        <ul class="howto">
+          <li><b>스테이지가 시작될 때마다</b> 스테이지·점수·목숨·파워가 저장돼요.</li>
+          <li>게임 중에 <b>타이틀로</b> 나가거나 창을 닫아도, 다음에 타이틀 왼쪽 위 초록색 <b>▶ CONTINUE</b>(또는 <kbd>C</kbd>)로 그 스테이지 처음부터 이어서 할 수 있어요.</li>
+          <li><b>GAME OVER</b>나 <b>ALL CLEAR</b>가 되면 이어하기 기록은 지워져요. 새 게임을 시작해도 바뀌어요.</li>
+        </ul>
+        <h3>🏆 TOP 10 기록판</h3>
+        <ul class="howto">
+          <li>게임이 끝났을 때 점수가 <b>10등 안</b>에 들면 이름 입력칸이 나와요 (8글자까지).</li>
+          <li><b>이름, 점수, 기체, 도달한 스테이지, 난이도, 날짜</b>가 남아요.</li>
+          <li>타이틀의 <b>🏆 RECORDS</b>(또는 <kbd>R</kbd>) → <b>TOP 10</b> 탭에서 볼 수 있어요.</li>
+        </ul>
+        <h3>📊 내 통계</h3>
+        <ul class="howto"><li>RECORDS → <b>내 통계</b> 탭: 플레이 횟수, 총 플레이 시간, 물리친 잡몹 수, 가장 멀리 간 스테이지, 보스별 처치 횟수 등이 쌓여요.</li></ul>
+        <h3>💾 세이브 코드 (다른 기기로 옮기기)</h3>
+        <ol class="how-steps">
+          <li>RECORDS → <b>세이브 코드</b> 탭 → <b>📋 코드 복사</b></li>
+          <li>복사한 <b>PXE-</b>로 시작하는 코드를 메모장이나 카톡 '나에게 보내기'에 붙여 넣어 보관</li>
+          <li>다른 기기에서 같은 화면 → 아래 칸에 붙여 넣고 <b>불러오기</b></li>
+        </ol>
+        <p class="note">불러오면 그 기기의 기록은 코드 속 기록으로 <b>바뀌어요</b>. 코드가 한 글자라도 빠지면 불러오지 않으니 안심하세요.</p>
+      </div>
+
+      <div class="how-page" hidden>
+        <h3>보스 공략 팁</h3>
+        <ul class="howto">
+          <li><b>빨간 점선 상자</b>(둔클레오스)가 보이면 곧 그 자리로 돌진해요. 옆으로 피하세요!</li>
+          <li>둔클레오스가 입에 <b>불을 모으면</b> 곧 <b>주황색 점선 줄</b> 자리에 불기둥이 떨어져요. 구미호 드래곤이 입에 <b>보랏빛 구슬</b>을 모으면 불줄기가 와요!</li>
+          <li><b>파란 점선 줄</b>(파워 스페이스 쉽)은 1초 뒤 레이저가 떨어지는 자리예요. 크게 옆으로!</li>
+          <li><b>금빛 탄이 한 줄</b>로 내려오면(아르겐타비스) 틈을 찾아 빠져나가세요.</li>
+          <li>보스는 체력이 줄수록 더 사나워지고 잡몹을 불러내요. 체력이 적을 때 <b>스페이드 봄버</b>로 마무리하면 좋아요.</li>
+        </ul>
+        <h3>점수와 포인트 팁</h3>
+        <ul class="howto">
+          <li>포인트가 모자라면 <b>쉬운 스테이지를 반복</b>해서 모아도 돼요.</li>
+          <li><b>포인트 다이아</b>는 잡몹이 많을 때나 보스를 잡기 직전에 쓰세요.</li>
+          <li>파워와 목숨이 가득 찼을 때 P·♥를 먹으면 <b>+1000점</b>이에요.</li>
+        </ul>
+        <h3>더 알아보기</h3>
+        <ul class="howto"><li>적과 보스의 공격 방법, 출신 행성 이야기는 <b>📖 DATABASE(도감)</b>에 모두 있어요.</li></ul>
+      </div>
+
+      <div class="row"><button class="btn" data-back>◀ BACK</button></div>
+    </div>
+  </section>
+
+  <!-- ===== 스테이지 선택 ===== -->
+  <section class="screen panel-screen" id="stagesel" hidden>
+    <div class="panel stage-panel">
+      <h2>SELECT STAGE</h2>
+      <p class="sub">한 번 도착한 스테이지는 언제든 다시 할 수 있어요</p>
+      <div class="stage-grid" id="stageGrid"></div>
+      <div class="row">
+        <button class="btn ghost" id="stageBack">◀ 기체 선택</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 상점 ===== -->
+  <section class="screen panel-screen" id="shop" hidden>
+    <div class="panel shop-panel">
+      <h2>SHOP</h2>
+      <p class="sub">게임에서 얻은 포인트로 특수 기체와 아이템을 살 수 있어요 (점수 10점 = 1포인트)</p>
+      <p class="wallet big">💰 보유 포인트 <b class="pts">0</b> P</p>
+      <h3 class="shop-h">🚀 특수 기체</h3>
+      <div class="shop-grid" id="shopGrid"></div>
+      <h3 class="shop-h">🎒 일회성 아이템 <small>게임 중에 아래 버튼이나 숫자키 1~5로 써요 · 종류마다 9개까지</small></h3>
+      <div class="shop-grid item-grid" id="itemGrid"></div>
+      <p class="shop-msg" id="shopMsg"></p>
+      <div class="row">
+        <button class="btn ghost" id="shopBack">◀ BACK</button>
+        <button class="btn" id="shopToSelect">기체 고르러 가기 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 도감 ===== -->
+  <section class="screen panel-screen" id="dex" hidden>
+    <div class="panel dex-panel">
+      <h2>DATABASE</h2>
+      <div class="dex-tabs" id="dexTabs">
+        <button data-tab="ship" class="on">🚀 아군 기체</button>
+        <button data-tab="special">⭐ 특수 기체</button>
+        <button data-tab="mob">👾 잡몹</button>
+        <button data-tab="boss">💀 중간 보스</button>
+        <button data-tab="final">👑 최종 보스</button>
+      </div>
+      <div class="dex-body">
+        <div class="dex-list" id="dexList"></div>
+        <article class="dex-detail" id="dexDetail"></article>
+      </div>
+      <div class="row"><button class="btn" data-back>◀ BACK</button></div>
+    </div>
+  </section>
+
+  <!-- ===== 기록 ===== -->
+  <section class="screen panel-screen" id="records" hidden>
+    <div class="panel wide rec-panel">
+      <h2>RECORDS</h2>
+      <nav class="dex-tabs" id="recTabs">
+        <button data-tab="rank" class="on">🏆 TOP 10</button>
+        <button data-tab="stats">📊 내 통계</button>
+        <button data-tab="code">💾 세이브 코드</button>
+      </nav>
+      <div class="rec-body" id="recRank"></div>
+      <div class="rec-body" id="recStats" hidden></div>
+      <div class="rec-body" id="recCode" hidden>
+        <div class="code-box">
+          <h4>📤 내 기록 꺼내기</h4>
+          <p class="note">아래 코드를 복사해서 메모장이나 카톡 나에게 보내기 같은 곳에 보관하세요. 포인트, 산 기체, 열린 스테이지, 순위, 통계가 모두 들어 있어요.</p>
+          <textarea id="codeOut" readonly rows="3"></textarea>
+          <button class="btn" id="codeCopy">📋 코드 복사</button>
+        </div>
+        <div class="code-box">
+          <h4>📥 기록 불러오기</h4>
+          <p class="note">다른 컴퓨터나 휴대폰에서 복사한 코드를 붙여 넣으세요. <b>지금 이 브라우저의 기록은 코드 내용으로 바뀌어요.</b></p>
+          <textarea id="codeIn" rows="3" placeholder="PXE-로 시작하는 코드를 붙여 넣으세요"></textarea>
+          <button class="btn ghost" id="codeLoad">불러오기</button>
+        </div>
+        <p class="shop-msg" id="codeMsg"></p>
+      </div>
+      <div class="row"><button class="btn" data-back>◀ BACK</button></div>
+    </div>
+  </section>
+
+  <!-- ===== 게임 화면 ===== -->
+  <section class="screen" id="game" hidden>
+    <canvas id="cv"></canvas>
+    <button class="pause-btn" id="pauseBtn" aria-label="일시정지">II</button>
+    <div class="item-bar" id="itemBar"></div>
+
+    <div class="overlay" id="pauseBox" hidden>
+      <div class="panel small">
+        <h2>PAUSE</h2>
+        <button class="btn" id="resumeBtn">계속하기</button>
+        <button class="btn ghost" id="pauseSettings">설정</button>
+        <button class="btn ghost" data-to-title>타이틀로</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="endBox" hidden>
+      <div class="panel small">
+        <h2 id="endTitle">GAME OVER</h2>
+        <p class="end-score">SCORE <b id="endScore">0</b></p>
+        <p class="end-best" id="endBest"></p>
+        <p class="end-points" id="endPoints"></p>
+        <div class="name-box" id="nameBox" hidden>
+          <p id="nameRank">🏆 TOP 10 진입!</p>
+          <div class="name-row"><input id="nameIn" maxlength="8" placeholder="이름 (8글자까지)" autocomplete="off"><button class="btn" id="nameOk">기록 저장</button></div>
+        </div>
+        <button class="btn" id="retryBtn">다시 하기</button>
+        <button class="btn ghost" id="toStageBtn">스테이지 선택</button>
+        <button class="btn ghost" data-to-title>타이틀로</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="dex.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
